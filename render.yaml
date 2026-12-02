@@ -1,0 +1,41 @@
+# Render Blueprint: one web service (server + dashboard) and one PostgreSQL database.
+# Render dashboard > New > Blueprint > pick this repo. It asks for the two values marked "sync: false".
+databases:
+  - name: bluechat-db
+    plan: free            # free databases expire after 30 days on Render: create it close to your demo date
+    region: singapore     # the service and database must be in the same region
+    databaseName: bluechat
+    user: bluechat
+
+services:
+  - type: web
+    name: bluechat
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bluechat-db
+          property: connectionString
+      # Generated once by Render and kept across deploys. NEVER delete these:
+      # the phones pin the server's public key at sign-up, so changing the seed invalidates every phone.
+      - key: BLUECHAT_SERVER_SEED
+        generateValue: true
+      - key: BLUECHAT_JWT_SECRET
+        generateValue: true
+      - key: BLUECHAT_PHONE_PEPPER      # changing this makes existing phone numbers unrecognisable
+        generateValue: true
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD             # you type this in when creating the Blueprint
+        sync: false
+      - key: MOCK_OTP
+        value: "true"
+      - key: MOCK_OTP_CODE              # 4 to 8 characters. Your team's shared sign-in code. Not shown in the app.
+        sync: false
+      - key: SHOW_OTP_HINT
+        value: "false"
