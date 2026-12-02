@@ -1,12 +1,75 @@
-# Blue-Chat
+# BlueChat
 
-**Messaging that still reaches people when the network is gone.** Phones talk to each other directly, every sender is verified, and an SOS is carried from phone to phone until any one of them finds signal. Built for the Innovathon 2026 hackathon.
+**Chat with people around you, any time, with or without internet. When the network goes down, it keeps working, and it can bring help to you.**
 
-- **Community mode:** anyone with a verified phone number can text people nearby with no internet.
-- **Responder mode:** officials get a verified badge, can send signed alerts, and see nearby SOS signals with the direction to walk.
-- **Accountability without reading messages:** every message is signed, abuse can be reported and traced to an account, and each phone keeps a tamper-evident activity record. The server never stores message text.
+BlueChat is a messaging app where phones talk to each other directly. Everyone is verified, every message carries proof of who sent it, and the people who run the system can stop misuse without ever reading your private chats. Built for the Innovathon 2026 hackathon.
 
 > Independent implementation. We studied the design of the open-source Bitchat project but copied none of its code.
+
+## What is BlueChat?
+
+BlueChat is a chat app you can use every day, like any other messenger, with one big difference: **it does not depend on the internet or a mobile network to reach people near you.**
+
+### Everyday use (anytime, with or without internet)
+
+- **Nearby chat:** message people around you, in a shared **Nearby room** or in a **private chat** with one person. No data pack, no Wi-Fi, no signal needed.
+- **Beyond your range:** when your phone has internet, you can also message someone outside the area. Phones in between pass messages along, and any phone that reaches the internet carries messages out for everyone else.
+- **Verified people:** you sign up with your phone number, and every sender shows a **Verified** badge, so you know you are talking to a real person.
+- **Photos:** send small photos. Incoming photos stay hidden until the phone has checked them, and explicit ones stay blurred unless you choose to open them.
+- **Private by design:** private chats are end-to-end encrypted and live on the two phones, not on a server.
+
+Good for: college campuses, hostels, trekking groups, classrooms, shops, neighbourhoods, and any place where data is slow, expensive or missing.
+
+### Special cases: when it matters most
+
+BlueChat is built so that the same app also works when everything else fails:
+
+- **Disasters:** floods, landslides, cyclones and earthquakes damage mobile towers and power. BlueChat keeps working phone to phone.
+- **Remote regions:** mountains, forests, border posts, villages and islands such as the Andamans, where coverage is weak or missing even on normal days.
+- **Crowded places and overloaded networks:** festivals, stadiums, rallies, pilgrimages and relief camps, where thousands of phones jam the network and calls and messages stop going through.
+- **Field teams:** rescue teams, forest staff and volunteers who need a trusted way to coordinate when radios are limited.
+
+## How one connection can bring help
+
+You do not need everyone to have internet. **One phone with even a weak signal is enough.**
+
+1. **Someone sends an SOS.** In the SOS tab they choose what is wrong (for example, *Trapped*) and hold the big button. The SOS carries their location.
+2. **Phones pass it on.** Every BlueChat phone in range keeps the SOS and hands it to the next phone it meets. SOS messages are always sent first.
+3. **One phone finds signal.** The moment any phone holding the SOS reaches the internet, even briefly or weakly, it uploads the SOS to the BlueChat server for everyone.
+4. **The control room sees it.** The server shows the SOS on a **live map** in the admin dashboard, with the person's name, verified status and time, so NDRF, NGOs and help teams can see where to go.
+5. **The sender is told.** A signed receipt travels back from phone to phone, and the sender's phone changes from *Nearby phones* to *Internet* to *Delivered*.
+6. **Responders on the ground see it too.** A verified responder's phone shows nearby SOS signals at the top, with the distance and the direction to walk.
+7. **Official alerts go out.** Verified officials can send warnings, such as "evacuate to higher ground", that every phone shows with an **Official** badge. Ordinary users cannot send these.
+
+### Where the map lives
+
+The map is part of the **admin dashboard, which the server itself serves** at `http://<server>:8000/console/`. There is no separate map service to host. It uses Leaflet with OpenStreetMap, shows each SOS and check-in as a pin from the location the phone sent, and refreshes every few seconds. The map needs internet for its background tiles, but the pins still appear without them.
+
+> **Prototype note:** sending an alert to NDRF or to a phone number is mocked. It is recorded in the dashboard, and nothing is sent outside. A real deployment would connect the server to the control-room systems of the responding agencies.
+
+## Safety for organisations, privacy for users
+
+Most offline chat apps are anonymous, which makes them risky for official use. BlueChat tries to give organisations accountability **without** giving up user privacy.
+
+### What organisations and authorities get
+
+- **Verified identities:** every user is registered with a phone number and holds a server-signed pass. Officials get a separate **Official** level that has to be granted by an admin.
+- **Messages that cannot be faked or denied:** every message is signed by the sender's phone. Editing it breaks the signature, and a sender cannot claim they did not send it.
+- **Abuse reporting that can be proven:** a user can report a message. In the dashboard, four checks show that the sender is a real registered account and that the signature matches.
+- **Action against misuse:** admins can suspend a user. Their messages are then rejected as phones sync, and the withdrawal spreads from phone to phone.
+- **A tamper-evident record:** each phone keeps a chain of who sent what to whom and when. Changing any past entry breaks the chain, so tampering shows.
+- **Watching the watchers:** admin sign-in locks after repeated wrong attempts, and every sensitive admin action, such as opening a reported photo, is written to the admin log.
+- **Explicit-image protection:** photos are checked on the phone. If the check cannot run, the photo stays hidden.
+
+### What users keep
+
+- **Nobody reads your private chats.** They are end-to-end encrypted. The server never stores message text, and only holds encrypted data briefly until delivery, then deletes it.
+- **Only the minimum is recorded.** The audit record holds who, to whom, when and what kind, never the message.
+- **You decide what is revealed.** Each message uses its own one-time key. If you report a message, you reveal only that one message, not your whole chat.
+- **Photos are private and blurred.** The explicit-image check runs on your phone, so photos are not uploaded to be checked. Reported photos reach admins blurred, and opening one is logged.
+- **Messages stay on your phone,** and cloud backups of the app are switched off.
+
+The full table of what is stored where, and the honest gaps (no encryption at rest on the phone yet, no forward secrecy), are in **[docs/PRIVACY.md](docs/PRIVACY.md)**.
 
 ## What works, and what does not (read this first)
 
@@ -15,8 +78,8 @@
 | Server (accounts, certificates, gateway, audit, reports, alerts) | Built. 14 automated tests pass, on SQLite and on PostgreSQL 16. |
 | Phone app logic (signing, relaying, store-and-forward, sync, photos) | Built. 16 simulated-phone tests + 5 tests against the real server pass. A gateway phone with internet uploads an SOS about 0.4 s after receiving it (measured on one machine, not over a real network). |
 | Phone app screens and admin dashboard | Built. Walked through in a headless browser with no errors. |
-| Android app and the Nearby Connections plugin | **Written but never run on a real phone or compiled by its author.** The Java was only syntax-checked. Expect to fix permission or device quirks on the first run. |
-| Real phone-to-phone range, speed and reliability | **Not measured.** |
+| Android app and the Nearby Connections plugin | Built and installed on real phones by the team. Sign-up and nearby private chat worked in testing. Nearby-room messages are still being tested, so expect some device and permission quirks. Tested on only a few phones. |
+| Real phone-to-phone range, speed and reliability | **Not measured yet.** |
 | SMS / OTP | **Mocked.** The code is always `123456`. No real SMS is sent. |
 | Delivery to NDRF, phone numbers | **Mocked.** Recorded in the dashboard, nothing is sent. |
 | Photos and explicit-image blur | Built. The classifier ran in a headless browser: an ordinary photo was checked on the device and shown, and with the classifier blocked the photo stayed hidden. **Never tested on real explicit images** (none were used), and the thresholds are untuned. The classifier makes mistakes both ways. |
@@ -24,6 +87,29 @@
 | Working while the app is closed | Not supported. Keep the app open (it keeps the screen awake). |
 
 Range: phones reach tens of metres, not kilometres. Messages travel further by hopping through other phones, and out to the world through any phone with internet.
+
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| **Phone app** | React, TypeScript and Vite, packaged as an Android app with Capacitor |
+| **Phone-to-phone radio** | Google Nearby Connections, through our own Capacitor plugin written in Java |
+| **Cryptography** | Ed25519 signatures, X25519 + XSalsa20-Poly1305 sealing (TweetNaCl on the phone, PyNaCl on the server), SHA-256 hash-chained audit log |
+| **Explicit-image check** | NSFWJS with TensorFlow.js, running on the phone |
+| **Server** | Python, FastAPI, SQLAlchemy, JWT |
+| **Database** | SQLite for local use, PostgreSQL for hosting |
+| **Admin dashboard** | React, TypeScript, Vite, Leaflet with OpenStreetMap |
+| **Testing** | pytest for the server, Vitest for the phone logic |
+| **Deployment** | Docker, Render (`render.yaml`) |
+
+The protocol, including how messages, certificates and the audit log work, is explained in **[docs/PROTOCOL.md](docs/PROTOCOL.md)**.
+
+## How to use it
+
+- **As a user:** install the app on your phone, enter your phone number and the code, and start chatting. Keep Bluetooth and the Wi-Fi switch on, and allow the Nearby-devices permission. After the one-time sign-up, nearby chat works with no internet.
+- **As an organisation or admin:** open the control room at `/console/`, sign in, verify your officials on the People page, watch SOS signals on the map, review reports, and send alerts.
+- **As a developer:** follow the steps below. You can try the whole system in a browser with pretend phones, and then build the Android app for real devices.
 
 ## Folders
 
@@ -165,14 +251,24 @@ See **[docs/DEPLOY.md](docs/DEPLOY.md)**: run the server on your laptop for the 
 - **After a fresh `git clone`, the Android build fails:** run `npm install` and `npm run android:sync` in `mobile/` first. Capacitor generates some Android files that are not committed.
 - **The dashboard map is blank:** the map needs internet for its background tiles (OpenStreetMap). The pins still appear.
 
-## Pushing this to GitHub
 
-```bash
-cd Blue-Chat
-git init && git add . && git commit -m "BlueChat prototype"
-git branch -M main
-git remote add origin https://github.com/<you>/Blue-Chat.git
-git push -u origin main
-```
-Never commit `server/data/` (it holds the server's signing key); the `.gitignore` already excludes it.
+## Contributing and branches
 
+`main` is the stable, demo-ready code. Work happens on three working branches:
+
+| Branch | For |
+|---|---|
+| `app` | the phone app (`mobile/`) |
+| `admin` | the admin dashboard (`dashboard/`) |
+| `server` | the backend (`server/`) |
+
+1. Clone the repo and check out the branch for your task (`git checkout app`).
+2. Create your own branch from it: `git checkout -b app/fix-onboarding-text`.
+3. Commit, push, and open a **Pull Request** into `app`, `admin` or `server`, never straight into `main`.
+4. Only the repository owner merges. Pull requests need an approval first.
+
+Never commit `server/data/` (it holds the server's signing key) or any `.env` file. The `.gitignore` already excludes them.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
