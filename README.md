@@ -175,3 +175,4 @@ git remote add origin https://github.com/<you>/Blue-Chat.git
 git push -u origin main
 ```
 Never commit `server/data/` (it holds the server's signing key); the `.gitignore` already excludes it.
+
