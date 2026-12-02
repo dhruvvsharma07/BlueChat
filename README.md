@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="120" alt="BlueChat logo"></p>
+
 # BlueChat
 
 **Chat with people around you, any time, with or without internet. When the network goes down, it keeps working, and it can bring help to you.**
