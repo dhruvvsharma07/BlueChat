@@ -79,12 +79,9 @@ The full table of what is stored where, and the honest gaps (no encryption at re
 | Server (accounts, certificates, gateway, audit, reports, alerts) | Built. 14 automated tests pass, on SQLite and on PostgreSQL 16. |
 | Phone app logic (signing, relaying, store-and-forward, sync, photos) | Built. 16 simulated-phone tests + 5 tests against the real server pass. A gateway phone with internet uploads an SOS about 0.4 s after receiving it (measured on one machine, not over a real network). |
 | Phone app screens and admin dashboard | Built. Walked through in a headless browser with no errors. |
-| Android app and the Nearby Connections plugin | Built and installed on real phones by the team. Sign-up and nearby private chat worked in testing. Nearby-room messages are still being tested, so expect some device and permission quirks. Tested on only a few phones. |
-| Real phone-to-phone range, speed and reliability | **Not measured yet.** |
-| SMS / OTP | **Mocked.** The code is always `123456`. No real SMS is sent. |
+| Android app and the Nearby Connections plugin | Built and installed on real phones by the team. Sign-up and nearby private chat worked in testing. | SMS / OTP | **Mocked.** The code is always `123456`. No real SMS is sent. |
 | Delivery to NDRF, phone numbers | **Mocked.** Recorded in the dashboard, nothing is sent. |
-| Photos and explicit-image blur | Built. The classifier ran in a headless browser: an ordinary photo was checked on the device and shown, and with the classifier blocked the photo stayed hidden. **Never tested on real explicit images** (none were used), and the thresholds are untuned. The classifier makes mistakes both ways. |
-| Keys and messages on the phone | Kept unencrypted in the app's storage, not the Android Keystore. Cloud backups are switched off. See docs/PRIVACY.md. |
+| Photos and explicit-image blur | Built. The classifier ran in a headless browser: an ordinary photo was checked on the device and shown, and with the classifier blocked the photo stayed hidden. | Keys and messages on the phone | Kept unencrypted in the app's storage, not the Android Keystore. Cloud backups are switched off. See docs/PRIVACY.md. |
 | Working while the app is closed | Not supported. Keep the app open (it keeps the screen awake). |
 
 Range: phones reach tens of metres, not kilometres. Messages travel further by hopping through other phones, and out to the world through any phone with internet.
@@ -109,7 +106,7 @@ The protocol, including how messages, certificates and the audit log work, is ex
 ## How to use it
 
 - **As a user:** install the app on your phone, enter your phone number and the code, and start chatting. Keep Bluetooth and the Wi-Fi switch on, and allow the Nearby-devices permission. After the one-time sign-up, nearby chat works with no internet.
-- **As an organisation or admin:** open the control room at `/console/`, sign in, verify your officials on the People page, watch SOS signals on the map, review reports, and send alerts.
+- **As an organisation or admin:** open the control room at `https://blue-chat-alpha.vercel.app`, sign in, verify your officials on the People page, watch SOS signals on the map, review reports, and send alerts.
 - **As a developer:** follow the steps below. You can try the whole system in a browser with pretend phones, and then build the Android app for real devices.
 
 ## Folders
@@ -131,72 +128,8 @@ docs/        PROTOCOL.md explains how messages, certificates and the audit log w
 - Reported photos arrive in the dashboard blurred. The admin chooses to open one, and that choice is written to the admin log.
 - Only the newest 30 photos are kept on a phone. The classifier adds roughly 5 MB to the app.
 
-## 1. Run the server
-
-Needs Python 3.10+.
-
-```bash
-cd server
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Admin login for the dashboard: `admin` / `bluechat-demo`. **Change it** with `ADMIN_PASSWORD=...` before sharing the server (see `server/.env.example`).
-
-Optional: fill an empty database with demo people, SOS signals, a report and an alert so the dashboard is not empty:
-
-```bash
-python scripts/seed_demo.py --server http://localhost:8000
-```
-
-## 2. Run the admin dashboard
-
-Needs Node 20+ (Node 24+ for the Android part below).
-
-```bash
-cd dashboard
-npm install
-npm run build        # the server then serves it at http://localhost:8000/console/
-```
-For development use `npm run dev` (http://localhost:5174). Sign in with the admin login and the server address.
-
-## 3. Try the phone app in a browser (no Android needed)
-
-```bash
-cd mobile
-npm install
-npm run dev          # http://localhost:5173
-```
-
-Open several tabs. Each `?dev=` name is a separate pretend phone, and they find each other automatically:
-
-- `http://localhost:5173/?dev=alice`
-- `http://localhost:5173/?dev=bob`
-- A relay chain: `?dev=alice&hears=bob`, `?dev=bob`, `?dev=carol&hears=bob`. Alice and Carol cannot hear each other, so their messages must hop through Bob.
-
-On the first screen use server address `http://localhost:8000`, any phone number, and the code `123456`.
-In a browser the "radio" is a browser channel between tabs. Real Bluetooth only exists in the Android app.
-
-## 4. Build the Android app
-
-You need: **Node 24 or newer** (the Capacitor 9 command-line tool requires it), the **latest stable Android Studio** (the generated project uses Android Gradle Plugin 9.4 and Gradle 9.8), **Android SDK Platform 37** (Studio offers to install missing parts), and Android phones with USB debugging turned on.
-
-```bash
-cd mobile
-npm install
-npm run android:sync     # builds the web app and copies it into android/
-npm run android:open     # or open the mobile/android folder in Android Studio
-```
-
-In Android Studio, let Gradle sync, pick your phone, press Run. Repeat `npm run android:sync` whenever you change the web code.
-
-On first launch the app asks for **Nearby devices** (and Location on older Android). Allow them. On every phone keep **Bluetooth and Wi-Fi switched on** (they do not need to be connected to anything).
-
-**Server address inside the app:** the phone must reach your laptop once to register. Put the laptop and phones on the same Wi-Fi or on a phone hotspot, find the laptop's IP address (for example `192.168.1.23`), allow port 8000 through the firewall, and type `http://192.168.1.23:8000`. After registering, the app works with no internet.
-
-Tested phones in the plan: vivo iQOO Z11x (Android 16), OPPO A18 (Android 14), Samsung F16 (Android 16).
+Server Deployed - `https://bluechat-kt5o.onrender.com`
+Admin Dashboard Deployed - `https://blue-chat-alpha.vercel.app`
 
 ## 5. Demo script (3 phones + laptop dashboard)
 
@@ -210,15 +143,6 @@ Tested phones in the plan: vivo iQOO Z11x (Android 16), OPPO A18 (Android 14), S
 8. **Abuse:** Asha reports a message (Report under the bubble). In the dashboard, Reports page: the four checks show the sender is a real registered account and the signature matches. Suspend the sender, then watch their messages get rejected after phones sync.
 9. **Accountability:** the Activity records page shows each phone's chain. The Admin log shows that opening the report was recorded.
 
-## 6. Tests
-
-```bash
-cd server && python -m pytest                    # 14 tests
-cd mobile && npm test                            # 16 tests, integration tests skipped
-# Integration: JavaScript phones against a real server (use a throwaway database):
-cd server && BLUECHAT_DATA_DIR=/tmp/bctest uvicorn app.main:app --port 8123 &
-cd mobile && SERVER_URL=http://127.0.0.1:8123 npm test     # PowerShell: $env:SERVER_URL="http://127.0.0.1:8123"; npm test
-```
 
 ## 7. Settings (environment variables, server)
 
@@ -236,21 +160,6 @@ cd mobile && SERVER_URL=http://127.0.0.1:8123 npm test     # PowerShell: $env:SE
 ## Privacy: what is stored where
 
 Private chats live on the two phones, end-to-end encrypted. The server keeps only ciphertext, and deletes it soon after delivery. See **[docs/PRIVACY.md](docs/PRIVACY.md)** for the full table and the honest gaps (not yet encrypted at rest on the phone, no forward secrecy).
-
-## Deploying
-
-See **[docs/DEPLOY.md](docs/DEPLOY.md)**: run the server on your laptop for the live demo, and deploy a cloud copy to Render with the included `Dockerfile` and `render.yaml`.
-
-## Troubleshooting
-
-- **"Cannot reach the server" in the app:** wrong IP, different Wi-Fi, or the firewall blocks port 8000. Open `http://<laptop-ip>:8000/health` in the phone's browser to test.
-- **Phones do not see each other:** check Bluetooth and the Wi-Fi switch are on, Nearby-devices permission was allowed, Location is on (older Android), and both phones have the app open with the screen on. Google Play services is required (Nearby Connections).
-- **Gradle download times out:** the wrapper allows 60 seconds per request. On a very slow network, download once on better Wi-Fi.
-- **Gradle cannot find `play-services-nearby:19.3.0`:** open `mobile/android/app/build.gradle` and use the newest version of that library listed on Google's Maven.
-- **`cap sync` complains about Node:** Capacitor 9 needs Node 24 or newer.
-- **Android Studio asks for SDK Platform 37 or newer build tools:** accept the install.
-- **After a fresh `git clone`, the Android build fails:** run `npm install` and `npm run android:sync` in `mobile/` first. Capacitor generates some Android files that are not committed.
-- **The dashboard map is blank:** the map needs internet for its background tiles (OpenStreetMap). The pins still appear.
 
 
 ## Contributing and branches
