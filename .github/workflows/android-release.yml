@@ -54,8 +54,10 @@ jobs:
 
       - name: Build unsigned APK
         working-directory: mobile/android
-        run: ./gradlew --no-daemon assembleRelease
-
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          
       - name: Decode release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
