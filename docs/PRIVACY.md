@@ -20,7 +20,7 @@ The idea: **a private conversation lives on the two phones that had it.** The se
 - **Reporting never exposes a conversation:** the reporter hands over a single message's one-time key, not an account key.
 - **Backups:** Android cloud backup and device-to-device transfer of app data are switched off, so keys and messages are not copied to Google or to a new phone.
 
-## Honest gaps (read before you claim "fully private")
+## NOTE
 1. **Not encrypted at rest on the phone yet.** Messages and the phone's private keys sit in the app's storage unencrypted. The Android app sandbox and the phone's lock screen protect them, but a rooted phone, malware, or someone with the unlocked phone could read them. Fix: keep a key in the Android Keystore and encrypt the stored data with it.
 2. **No forward secrecy.** Each phone has long-lived keys. If a key were stolen later, ciphertext that was captured earlier (for example from a relay that held it for up to 3 days) could be opened. Fix: per-conversation session keys that rotate, as in Signal or the Noise protocol.
 3. **Metadata is visible on purpose.** Who messaged whom, when, and what kind is visible to relays and recorded for accountability. Only the content is protected.
