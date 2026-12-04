@@ -1,4 +1,3 @@
-<p align="center"><img src="docs/logo.png" width="120" alt="BlueChat logo"></p>
 
 # BlueChat
 
