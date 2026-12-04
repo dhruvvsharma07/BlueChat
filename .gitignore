@@ -19,3 +19,5 @@ mobile/android/app/src/main/assets/public/
 mobile/android/app/src/main/assets/capacitor.config.json
 mobile/android/app/src/main/assets/capacitor.plugins.json
 mobile/android/app/src/main/res/xml/config.xml
+mobile/node_modules/
+mobile/.idea/

@@ -16,7 +16,11 @@ const native = Capacitor.isNativePlatform();
 const dev = native ? null : params.get("dev") || "phone";
 const hears = params.get("hears")?.split(",").map((s) => s.trim()).filter(Boolean) ?? null;
 
-const defaultServer = import.meta.env.VITE_SERVER_URL ?? (native ? "http://192.168.1.10:8000" : `${location.protocol}//${location.hostname}:8000`);
+const defaultServer =
+  import.meta.env.VITE_SERVER_URL ??
+  (native
+    ? "https://bluechat-kt5o.onrender.com"
+    : `${location.protocol}//${location.hostname}:8000`);
 
 const node = new MeshNode({
   radio: native ? new NearbyRadio() : new BroadcastRadio(dev ?? "phone", hears),
