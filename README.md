@@ -44,7 +44,7 @@ You do not need everyone to have internet. **One phone with even a weak signal i
 
 ### Where the map lives
 
-The map is part of the **admin dashboard, which the server itself serves** at `http://<server>:8000/console/`. There is no separate map service to host. It uses Leaflet with OpenStreetMap, shows each SOS and check-in as a pin from the location the phone sent, and refreshes every few seconds. The map needs internet for its background tiles, but the pins still appear without them.
+The map is part of the **admin dashboard, which the server itself serves** at `https://bluechat-kt5o.onrender.com`. There is no separate map service to host. It uses Leaflet with OpenStreetMap, shows each SOS and check-in as a pin from the location the phone sent, and refreshes every few seconds. The map needs internet for its background tiles, but the pins still appear without them.
 
 > **Prototype note:** sending an alert to NDRF or to a phone number is mocked. It is recorded in the dashboard, and nothing is sent outside. A real deployment would connect the server to the control-room systems of the responding agencies.
 
